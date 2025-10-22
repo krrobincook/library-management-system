@@ -7,8 +7,10 @@ import com.SemProject.library_management_system.Repository.BorrowRecordRepositor
 import com.SemProject.library_management_system.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+@Service
 public class BorrowRecordService {
     @Autowired
     private BookRepository bookRepository;
@@ -24,8 +26,8 @@ public class BorrowRecordService {
         if(book.getQuantity()<=0 || !book.getIsAvailable()){
             throw new RuntimeException("Book is not available");
         }
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user = userRepository.findByUsername(username)
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
         BorrowRecord borrowRecord = new BorrowRecord();
         borrowRecord.setBorrowDate(LocalDate.now());

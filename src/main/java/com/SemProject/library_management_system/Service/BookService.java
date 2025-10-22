@@ -22,7 +22,7 @@ public class BookService {
     public Book addBook(BookDTO bookDTO){
         Book book = new Book();
         book.setTitle(bookDTO.getTitle());
-        book.setAuthor(bookDTO.getTitle());
+        book.setAuthor(bookDTO.getAuthor());
         book.setIsbn(bookDTO.getIsbn());
         book.setIsAvailable(bookDTO.getIsAvailable());
         book.setQuantity(bookDTO.getQuantity());

@@ -1,76 +1,67 @@
 package com.SemProject.library_management_system.JWT;
-import com.SemProject.library_management_system.Service.CustomUserDetailService;
+
+import com.SemProject.library_management_system.Entity.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cglib.core.internal.Function;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
-import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
+import java.security.Key;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
+import java.util.function.Function;
 
 @Service
 public class JWTService {
+
     @Value("${jwt.secret}")
     private String secretKey;
 
-    @Value("${jwt.expiration}")
-    private Long jwtExpiration;
-
-    public String extractUsername(String jwtToken){
-        return extractClaim(jwtToken, Claims::getSubject);
+    private Key getSignInKey() {
+        // Convert plain text secret to bytes directly
+        return Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
     }
 
-    private <T> T extractClaim(String jwtToken, Function<Claims, T> claimResolver) {
-        final Claims claims = extractAllClaims(jwtToken);
-        return claimResolver.apply(claims);
+    public String extractUsername(String token) {
+        return extractClaim(token, Claims::getSubject);
     }
 
-    private Claims extractAllClaims(String jwtToken) {
-        return Jwts
-                .parser()
-                .verifyWith(getSignInKey())
+    public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
+        final Claims claims = Jwts.parserBuilder()
+                .setSigningKey(getSignInKey())
                 .build()
-                .parseSignedClaims(jwtToken)
-                .getPayload();
+                .parseClaimsJws(token)
+                .getBody();
+        return claimsResolver.apply(claims);
     }
 
-    public SecretKey getSignInKey() {
-        return Keys.hmacShaKeyFor(secretKey.getBytes());
+    public String generateToken(User user) {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("roles", user.getRoles());
+        return createToken(claims, user.getEmail());
     }
 
-    public String generateToken(UserDetails userDetails){
-        return generateToken(new HashMap<>(), userDetails);
-    }
-
-    public String generateToken(Map<String, Objects> extraClaims, UserDetails userDetails) {
-        return Jwts
-                .builder()
-                .claims(extraClaims)
-                .subject(userDetails.getUsername())
-                .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
-                .signWith(getSignInKey())
+    private String createToken(Map<String, Object> claims, String subject) {
+        long expirationTime = 1000 * 60 * 60; // 1 hour
+        return Jwts.builder()
+                .setClaims(claims)
+                .setSubject(subject)
+                .setIssuedAt(new Date(System.currentTimeMillis()))
+                .setExpiration(new Date(System.currentTimeMillis() + expirationTime))
+                .signWith(getSignInKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
 
-    public boolean isTokenValid(String jwtToken, UserDetails userDetails){
-        final String username = extractUsername(jwtToken);
-        return (userDetails.getUsername().equals(username) && !isTokenExpired(jwtToken));
+    public boolean isTokenValid(String token, User user) {
+        final String username = extractUsername(token);
+        return (username.equals(user.getEmail())) && !isTokenExpired(token);
     }
 
-    private boolean isTokenExpired(String jwtToken){
-        return extractExpiration(jwtToken).before(new Date());
+    private boolean isTokenExpired(String token) {
+        return extractClaim(token, Claims::getExpiration).before(new Date());
     }
-
-    private Date extractExpiration(String jwtToken){
-        return extractClaim(jwtToken, Claims::getExpiration);
-    }
-
 }
