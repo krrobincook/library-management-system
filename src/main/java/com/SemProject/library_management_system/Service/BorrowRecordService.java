@@ -10,6 +10,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.List;
+
 @Service
 public class BorrowRecordService {
     @Autowired
@@ -55,5 +57,12 @@ public class BorrowRecordService {
         borrowRecord.setReturnDate(LocalDate.now());
         borrowRecord.setIsReturned(true);
         return borrowRecordRepository.save(borrowRecord);
+    }
+
+    public List<BorrowRecord> getUserBorrowedBooks() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        return borrowRecordRepository.findByUserId(user.getId());
     }
 }
