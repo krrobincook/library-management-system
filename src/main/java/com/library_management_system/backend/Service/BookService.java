@@ -1,7 +1,7 @@
 package com.library_management_system.backend.Service;
-import com.SemProject.library_management_system.DTO.BookDTO;
-import com.SemProject.library_management_system.Entity.Book;
-import com.SemProject.library_management_system.Repository.BookRepository;
+import com.library_management_system.backend.DTO.BookDTO;
+import com.library_management_system.backend.Entity.Book;
+import com.library_management_system.backend.Repository.BookRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;

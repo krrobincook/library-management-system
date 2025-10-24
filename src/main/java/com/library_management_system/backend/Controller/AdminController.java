@@ -1,8 +1,8 @@
 package com.library_management_system.backend.Controller;
 
-import com.SemProject.library_management_system.DTO.RegisterRequestDTO;
-import com.SemProject.library_management_system.Entity.User;
-import com.SemProject.library_management_system.Service.AuthenticationService;
+import com.library_management_system.backend.DTO.RegisterRequestDTO;
+import com.library_management_system.backend.Entity.User;
+import com.library_management_system.backend.Service.AuthenticationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;

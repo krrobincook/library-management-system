@@ -1,10 +1,10 @@
 package com.library_management_system.backend.Service;
-import com.SemProject.library_management_system.Entity.Book;
-import com.SemProject.library_management_system.Entity.BorrowRecord;
-import com.SemProject.library_management_system.Entity.User;
-import com.SemProject.library_management_system.Repository.BookRepository;
-import com.SemProject.library_management_system.Repository.BorrowRecordRepository;
-import com.SemProject.library_management_system.Repository.UserRepository;
+import com.library_management_system.backend.Entity.Book;
+import com.library_management_system.backend.Entity.BorrowRecord;
+import com.library_management_system.backend.Entity.User;
+import com.library_management_system.backend.Repository.BookRepository;
+import com.library_management_system.backend.Repository.BorrowRecordRepository;
+import com.library_management_system.backend.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;

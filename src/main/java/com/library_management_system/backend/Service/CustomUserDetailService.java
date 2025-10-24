@@ -1,6 +1,6 @@
 package com.library_management_system.backend.Service;
 
-import com.SemProject.library_management_system.Repository.UserRepository;
+import com.library_management_system.backend.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

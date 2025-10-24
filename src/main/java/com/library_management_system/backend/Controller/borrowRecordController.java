@@ -1,9 +1,9 @@
 package com.library_management_system.backend.Controller;
 
-import com.SemProject.library_management_system.Entity.BorrowRecord;
-import com.SemProject.library_management_system.Entity.User;
-import com.SemProject.library_management_system.Repository.UserRepository;
-import com.SemProject.library_management_system.Service.BorrowRecordService;
+import com.library_management_system.backend.Entity.BorrowRecord;
+import com.library_management_system.backend.Entity.User;
+import com.library_management_system.backend.Repository.UserRepository;
+import com.library_management_system.backend.Service.BorrowRecordService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;

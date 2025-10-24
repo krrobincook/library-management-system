@@ -1,6 +1,6 @@
 package com.library_management_system.backend.JWT;
 
-import com.SemProject.library_management_system.Entity.User;
+import com.library_management_system.backend.Entity.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;

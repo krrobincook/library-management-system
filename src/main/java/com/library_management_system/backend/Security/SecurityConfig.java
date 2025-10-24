@@ -1,7 +1,7 @@
 package com.library_management_system.backend.Security;
 
-import com.SemProject.library_management_system.JWT.JWTAuthenticationFilter;
-import com.SemProject.library_management_system.Service.CustomUserDetailService;
+import com.library_management_system.backend.JWT.JWTAuthenticationFilter;
+import com.library_management_system.backend.Service.CustomUserDetailService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;

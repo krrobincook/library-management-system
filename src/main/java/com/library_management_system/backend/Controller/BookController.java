@@ -1,7 +1,7 @@
 package com.library_management_system.backend.Controller;
-import com.SemProject.library_management_system.DTO.BookDTO;
-import com.SemProject.library_management_system.Entity.Book;
-import com.SemProject.library_management_system.Service.BookService;
+import com.library_management_system.backend.DTO.BookDTO;
+import com.library_management_system.backend.Entity.Book;
+import com.library_management_system.backend.Service.BookService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;

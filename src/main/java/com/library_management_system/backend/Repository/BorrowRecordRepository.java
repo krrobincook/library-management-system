@@ -1,6 +1,6 @@
 package com.library_management_system.backend.Repository;
 
-import com.SemProject.library_management_system.Entity.BorrowRecord;
+import com.library_management_system.backend.Entity.BorrowRecord;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

@@ -1,5 +1,5 @@
 package com.library_management_system.backend.JWT;
-import com.SemProject.library_management_system.Repository.UserRepository;
+import com.library_management_system.backend.Repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

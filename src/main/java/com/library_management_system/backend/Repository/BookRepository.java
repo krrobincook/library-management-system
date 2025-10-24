@@ -1,6 +1,6 @@
 package com.library_management_system.backend.Repository;
 
-import com.SemProject.library_management_system.Entity.Book;
+import com.library_management_system.backend.Entity.Book;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

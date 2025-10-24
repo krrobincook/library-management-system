@@ -1,11 +1,11 @@
 package com.library_management_system.backend.Service;
 
-import com.SemProject.library_management_system.DTO.LoginRequestDTO;
-import com.SemProject.library_management_system.DTO.LoginResponseDTO;
-import com.SemProject.library_management_system.DTO.RegisterRequestDTO;
-import com.SemProject.library_management_system.Entity.User;
-import com.SemProject.library_management_system.JWT.JWTService;
-import com.SemProject.library_management_system.Repository.UserRepository;
+import com.library_management_system.backend.DTO.LoginRequestDTO;
+import com.library_management_system.backend.DTO.LoginResponseDTO;
+import com.library_management_system.backend.DTO.RegisterRequestDTO;
+import com.library_management_system.backend.Entity.User;
+import com.library_management_system.backend.JWT.JWTService;
+import com.library_management_system.backend.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
