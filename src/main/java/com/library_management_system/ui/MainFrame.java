@@ -29,18 +29,23 @@ public class MainFrame extends JFrame {
         // Icon
         JLabel iconLabel = new JLabel();
         try {
+            // Updated to handle potential scaling issues and maintain aspect ratio
             URL iconUrl = getClass().getClassLoader().getResource("icon.png");
             if (iconUrl != null) {
                 ImageIcon icon = new ImageIcon(iconUrl);
-                Image scaled = icon.getImage().getScaledInstance(64, 64, Image.SCALE_SMOOTH);
+                Image img = icon.getImage();
+                // Scale to 64px height, maintaining aspect ratio
+                Image scaled = img.getScaledInstance(-1, 64, Image.SCALE_SMOOTH);
                 iconLabel.setIcon(new ImageIcon(scaled));
             } else {
-                iconLabel.setText("📖");
+                iconLabel.setText("📖"); // Fallback emoji
                 iconLabel.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 48));
+                iconLabel.setForeground(Color.WHITE);
             }
         } catch (Exception e) {
-            iconLabel.setText("📖");
+            iconLabel.setText("📖"); // Fallback emoji
             iconLabel.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 48));
+            iconLabel.setForeground(Color.WHITE);
         }
         gbc.insets = new Insets(0, 0, 20, 0);
         mainPanel.add(iconLabel, gbc);
@@ -53,8 +58,8 @@ public class MainFrame extends JFrame {
         mainPanel.add(title, gbc);
 
         // Info text
-        JLabel info = new JLabel("<html><center>Welcome! Please select your role to proceed.<br>" +
-                "Manage books, track borrows, and handle your library account with ease.</center></html>");
+        JLabel info = new JLabel("<html><center>Welcome! Please press Enter to proceed to login.<br>" +
+                "Manage books, track borrows, and handle your library account with ease.</center></html>", SwingConstants.CENTER);
         info.setFont(new Font("Arial", Font.PLAIN, 18));
         info.setForeground(Color.LIGHT_GRAY);
         gbc.insets = new Insets(0, 0, 30, 0);
@@ -64,22 +69,18 @@ public class MainFrame extends JFrame {
         JPanel buttonPanel = new JPanel();
         buttonPanel.setOpaque(false);
 
-        JButton userButton = new JButton("User Login");
-        JButton adminButton = new JButton("Admin Login");
-        Dimension btnSize = new Dimension(200, 50);
+        // Replaced two buttons with a single "Enter" button
+        JButton enterButton = new JButton("Enter Library");
+        Dimension btnSize = new Dimension(220, 50); // Made button slightly wider
 
-        userButton.setPreferredSize(btnSize);
-        userButton.setBackground(new Color(60, 60, 60));
-        userButton.setForeground(Color.WHITE);
-        userButton.setFocusPainted(false);  // Removes focus rectangle
+        enterButton.setPreferredSize(btnSize);
+        enterButton.setBackground(new Color(60, 60, 60));
+        enterButton.setForeground(Color.WHITE);
+        enterButton.setFont(new Font("Arial", Font.BOLD, 16));
+        enterButton.setFocusPainted(false);  // Removes focus rectangle
+        enterButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        adminButton.setPreferredSize(btnSize);
-        adminButton.setBackground(new Color(60, 60, 60));
-        adminButton.setForeground(Color.WHITE);
-        adminButton.setFocusPainted(false);  // Removes focus rectangle
-
-        buttonPanel.add(userButton);
-        buttonPanel.add(adminButton);
+        buttonPanel.add(enterButton);
         gbc.insets = new Insets(0, 0, 0, 0);
         mainPanel.add(buttonPanel, gbc);
 
@@ -94,11 +95,14 @@ public class MainFrame extends JFrame {
         add(scrollPane, BorderLayout.CENTER);
 
         // Button actions
-        userButton.addActionListener(e -> openLoginFrame(false));
-        adminButton.addActionListener(e -> openLoginFrame(true));
+        // Updated to call the simplified openLoginFrame()
+        enterButton.addActionListener(e -> openLoginFrame());
     }
 
-    private void openLoginFrame(boolean isAdmin) {
+    // Simplified the method - no admin boolean needed
+    private void openLoginFrame() {
+        // We assume LoginFrame has a constructor that takes the previous frame
+        // for the "back" button functionality.
         LoginFrame loginFrame = new LoginFrame(this);
         loginFrame.setVisible(true);
         setVisible(false);
@@ -106,13 +110,16 @@ public class MainFrame extends JFrame {
 
     public static void main(String[] args) {
         try {
+            // Using MetalLookAndFeel for the "chalky" feel
             UIManager.setLookAndFeel("javax.swing.plaf.metal.MetalLookAndFeel");
         } catch (Exception e) {
             e.printStackTrace();
         }
+        // Enable anti-aliasing for smoother text
         System.setProperty("awt.useSystemAAFontSettings","on");
         System.setProperty("swing.aatext", "true");
 
         SwingUtilities.invokeLater(() -> new MainFrame().setVisible(true));
     }
 }
+
