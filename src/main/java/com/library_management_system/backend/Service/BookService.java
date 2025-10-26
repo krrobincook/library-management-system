@@ -42,6 +42,10 @@ public class BookService {
         return bookRepository.save(book);
     }
 
+    public List<Book> searchBookByTitle(String title){
+        return bookRepository.findByTitleContainingIgnoreCase(title);
+    }
+
     public void deleteBookById(Long id){
         bookRepository.deleteById(id);
     }

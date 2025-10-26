@@ -10,7 +10,6 @@ import java.util.List;
 public interface BookRepository extends JpaRepository<Book, Long> {
     // Find all available books
     List<Book> findByIsAvailableTrue();
-
     // Find a book by its title
-    Book findByTitle(String title);
+    List<Book> findByTitleContainingIgnoreCase(String title);
 }
