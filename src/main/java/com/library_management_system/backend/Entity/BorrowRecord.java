@@ -23,5 +23,5 @@ public class BorrowRecord {
     private LocalDate dueDate;
     private LocalDate returnDate;
     private Boolean isReturned;
-    //private Double fine;
+    private Double fine;
 }

@@ -6,5 +6,6 @@ public class BookDTO {
     private String author;
     private String isbn;
     private Integer quantity;
+    private String description;
     private Boolean isAvailable;
 }

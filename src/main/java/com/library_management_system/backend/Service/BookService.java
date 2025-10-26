@@ -24,6 +24,7 @@ public class BookService {
         book.setTitle(bookDTO.getTitle());
         book.setAuthor(bookDTO.getAuthor());
         book.setIsbn(bookDTO.getIsbn());
+        book.setDescription(bookDTO.getDescription());
         book.setIsAvailable(bookDTO.getIsAvailable());
         book.setQuantity(bookDTO.getQuantity());
         return bookRepository.save(book);
@@ -36,6 +37,7 @@ public class BookService {
         book.setAuthor(bookDTO.getAuthor());
         book.setIsbn(bookDTO.getIsbn());
         book.setIsAvailable(bookDTO.getIsAvailable());
+        book.setDescription(bookDTO.getDescription());
         book.setQuantity(bookDTO.getQuantity());
         return bookRepository.save(book);
     }

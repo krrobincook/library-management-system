@@ -10,6 +10,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -19,9 +20,10 @@ public class BorrowRecordService {
 
     @Autowired
     private BorrowRecordRepository borrowRecordRepository;
-
     @Autowired
     private UserRepository userRepository;
+    private static final double FINE_PER_DAY = 5.0;
+
     public BorrowRecord borrowTheBook(Long bookId){
         Book book = bookRepository.findById(bookId)
                 .orElseThrow(()->new RuntimeException("Book not found"));
@@ -37,6 +39,7 @@ public class BorrowRecordService {
         borrowRecord.setIsReturned(false);
         borrowRecord.setUser(user);
         borrowRecord.setBook(book);
+        borrowRecord.setFine(0.0);
         book.setQuantity(book.getQuantity() - 1);
         if(book.getQuantity() == 0){
             book.setIsAvailable(false);
@@ -54,8 +57,18 @@ public class BorrowRecordService {
         book.setQuantity(book.getQuantity() + 1);
         book.setIsAvailable(true);
         bookRepository.save(book);
-        borrowRecord.setReturnDate(LocalDate.now());
+        LocalDate returnDate = LocalDate.now();
+        borrowRecord.setReturnDate(returnDate);
         borrowRecord.setIsReturned(true);
+
+        LocalDate dueDate = borrowRecord.getDueDate();
+        if(returnDate.isAfter(dueDate)){
+            long daysLate = ChronoUnit.DAYS.between(dueDate, returnDate);
+            double fine = daysLate * FINE_PER_DAY;
+            borrowRecord.setFine(fine);
+        } else {
+            borrowRecord.setFine(0.0);
+        }
         return borrowRecordRepository.save(borrowRecord);
     }
 
