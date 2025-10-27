@@ -16,10 +16,15 @@ public class AddBookDialog extends JDialog {
     private final JCheckBox availableCheck;
 
     private final BookListPanel.BookActionListener listener;
+    private final long nextId; // Field to store the next ID
 
-    public AddBookDialog(JFrame parent, BookListPanel.BookActionListener listener) {
+    /**
+     * Constructor updated to accept the 'nextId'.
+     */
+    public AddBookDialog(JFrame parent, BookListPanel.BookActionListener listener, long nextId) {
         super(parent, "Add Book", true);
         this.listener = listener;
+        this.nextId = nextId; // Store the ID
 
         setSize(420, 540);
         setLocationRelativeTo(parent);
@@ -90,9 +95,8 @@ public class AddBookDialog extends JDialog {
             return;
         }
 
-        // Create the Book object matching your 7-argument constructor
-        long id = System.currentTimeMillis(); // Use a temporary unique ID as required by constructor
-        Book book = new Book(id, title, author, isbn, qty, availableCheck.isSelected(), desc);
+        // Use the 'nextId' field that was passed into the constructor
+        Book book = new Book(this.nextId, title, author, isbn, qty, availableCheck.isSelected(), desc);
 
         listener.onAddNewBook(book);
 

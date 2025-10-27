@@ -7,6 +7,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class BookListPanel extends JPanel {
@@ -101,25 +102,43 @@ public class BookListPanel extends JPanel {
     }
 
     public void updateBook(Book book) {
-        int index = books.indexOf(book);
-        if (index >= 0) {
-            tableModel.setValueAt(book.getTitle(), index, 1);
-            tableModel.setValueAt(book.getAuthor(), index, 2);
-            tableModel.setValueAt(book.getIsbn(), index, 3);
-            tableModel.setValueAt(book.getQuantity(), index, 4);
-            tableModel.setValueAt(book.isAvailable() ? "Yes" : "No", index, 5);
+        // Find book by ID, not by object reference, as it might be a new object
+        for (int i = 0; i < books.size(); i++) {
+            if (books.get(i).getId() == book.getId()) {
+                books.set(i, book); // Update the list
+                tableModel.setValueAt(book.getTitle(), i, 1);
+                tableModel.setValueAt(book.getAuthor(), i, 2);
+                tableModel.setValueAt(book.getIsbn(), i, 3);
+                tableModel.setValueAt(book.getQuantity(), i, 4);
+                tableModel.setValueAt(book.isAvailable() ? "Yes" : "No", i, 5);
+                return;
+            }
         }
     }
 
     public void deleteBook(Book book) {
-        int index = books.indexOf(book);
-        if (index >= 0) {
-            books.remove(index);
-            tableModel.removeRow(index);
+        for (int i = 0; i < books.size(); i++) {
+            if (books.get(i).getId() == book.getId()) {
+                books.remove(i);
+                tableModel.removeRow(i);
+                return;
+            }
         }
+    }
+
+    /**
+     * This method is correct. The error in your IDE is likely a typo.
+     * It should be Book::getId (a method reference), not b.getId() or b::getId.
+     */
+    public long getNextMockId() {
+        return books.stream()
+                .mapToLong(Book::getId)
+                .max()
+                .orElse(0L) + 1L;
     }
 
     public BookActionListener getListener() {
         return listener;
     }
 }
+

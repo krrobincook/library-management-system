@@ -1,20 +1,26 @@
 package com.library_management_system.ui;
 
+import com.library_management_system.ui.service.ApiClient;
+import com.library_management_system.ui.service.AuthService;
+
 import javax.swing.*;
-import java.awt.*;
 import javax.swing.text.JTextComponent;
-import com.library_management_system.ui.DashboardFrame;
+import java.awt.*;
+import java.util.List;
+import java.util.Set;
 
 public class LoginFrame extends JFrame {
 
     private final JFrame previousFrame;
-    private JTextField userField;
+    private JTextField emailField;
     private JPasswordField passField;
 
     private static final Color BG_DARK = new Color(45, 45, 45);
     private static final Color BG_MEDIUM = new Color(60, 60, 60);
     private static final Dimension FIELD_SIZE = new Dimension(250, 35);
     private static final Dimension BUTTON_SIZE = new Dimension(250, 40);
+
+    private final ApiClient apiClient = new ApiClient();
 
     public LoginFrame(JFrame previousFrame) {
         this.previousFrame = previousFrame;
@@ -64,9 +70,9 @@ public class LoginFrame extends JFrame {
         main.add(createLabel("Login", 32, true, Color.WHITE), gbc);
         main.add(Box.createVerticalStrut(20), gbc);
 
-        main.add(createLabel("Username:", 18, false, Color.LIGHT_GRAY), gbc);
-        userField = createTextField();
-        main.add(userField, gbc);
+        main.add(createLabel("Email:", 18, false, Color.LIGHT_GRAY), gbc);
+        emailField = createTextField();
+        main.add(emailField, gbc);
 
         main.add(createLabel("Password:", 18, false, Color.LIGHT_GRAY), gbc);
         passField = createPasswordField();
@@ -76,24 +82,37 @@ public class LoginFrame extends JFrame {
 
         JButton loginBtn = createButton("Login");
         loginBtn.addActionListener(e -> {
-            String username = userField.getText();
+            String email = emailField.getText();
             String password = new String(passField.getPassword());
 
-            // TODO: Replace this with actual backend login API call
-            // Example response:
-            // { "token": "abc123", "username": "admin", "roles": ["ADMIN"] }
+            apiClient.login(email, password,
+                    response -> {
+                        try {
+                            String body = response.body();
+                            // Parse JSON manually using Gson
+                            com.google.gson.Gson gson = new com.google.gson.Gson();
+                            java.util.Map<String, Object> map = gson.fromJson(body, java.util.Map.class);
 
-            // TEMP: simulate roles for testing
-            java.util.List<String> roles;
-            if (username.equalsIgnoreCase("admin")) {
-                roles = java.util.List.of("ADMIN");
-            } else {
-                roles = java.util.List.of("USER");
-            }
+                            String token = (String) map.get("token");
+                            String username = (String) map.get("username");
+                            Set<String> roles = Set.copyOf((List<String>) map.get("roles"));
 
-            DashboardFrame dashboard = new DashboardFrame("dummyToken", roles, "Pranay");
-            dashboard.setVisible(true);
-            dispose();
+                            // Store login info
+                            AuthService.getInstance().storeLoginData(token, username, List.copyOf(roles));
+
+                            SwingUtilities.invokeLater(() -> {
+                                DashboardFrame dashboard = new DashboardFrame(token, List.copyOf(roles), username);
+                                dashboard.setVisible(true);
+                                dispose();
+                            });
+                        } catch (Exception ex) {
+                            ex.printStackTrace();
+                            JOptionPane.showMessageDialog(this, "Failed to parse login response.");
+                        }
+                    },
+                    ex -> SwingUtilities.invokeLater(() ->
+                            JOptionPane.showMessageDialog(this, "Login failed: " + ex.getMessage()))
+            );
         });
 
         JButton registerBtn = createButton("Register");

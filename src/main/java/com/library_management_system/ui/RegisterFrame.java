@@ -1,5 +1,7 @@
 package com.library_management_system.ui;
 
+import com.library_management_system.ui.service.ApiClient;
+
 import javax.swing.*;
 import java.awt.*;
 
@@ -13,7 +15,7 @@ public class RegisterFrame extends JFrame {
         this.previousFrame = previousFrame;
 
         setTitle("Register");
-        setExtendedState(JFrame.MAXIMIZED_BOTH);
+        setExtendedState(MAXIMIZED_BOTH);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
@@ -77,11 +79,33 @@ public class RegisterFrame extends JFrame {
         });
 
         registerBtn.addActionListener(e -> {
-            String username = userField.getText();
-            String email = emailField.getText();
-            String password = new String(passField.getPassword());
-            System.out.println("Register: " + username + " / " + email + " / " + password);
-            JOptionPane.showMessageDialog(this, "Register button clicked!");
+            String username = userField.getText().trim();
+            String email = emailField.getText().trim();
+            String password = new String(passField.getPassword()).trim();
+
+            if (username.isEmpty() || email.isEmpty() || password.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Please fill all fields!", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            registerBtn.setEnabled(false);
+
+            ApiClient apiClient = new ApiClient();
+            apiClient.registerUser(username, email, password, response -> {
+                SwingUtilities.invokeLater(() -> {
+                    if (response.statusCode() == 200 || response.statusCode() == 201) {
+                        JOptionPane.showMessageDialog(this, "Registration successful! Please login.");
+                        new LoginFrame(this).setVisible(true);
+                        dispose();
+                    } else {
+                        JOptionPane.showMessageDialog(this, "Registration failed: " + response.body(), "Error", JOptionPane.ERROR_MESSAGE);
+                        registerBtn.setEnabled(true);
+                    }
+                });
+            }, ex -> SwingUtilities.invokeLater(() -> {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                registerBtn.setEnabled(true);
+            }));
         });
     }
 

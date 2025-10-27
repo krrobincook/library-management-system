@@ -1,16 +1,21 @@
 package com.library_management_system.ui.model;
 
+import com.google.gson.annotations.SerializedName;
+
 public class Book {
     private long id;
     private String title;
     private String author;
     private String isbn;
     private int quantity;
+
+    @SerializedName("isAvailable")
     private boolean available;
+
     private String description;
 
     public Book(long id, String title, String author, String isbn, int quantity, boolean available, String description) {
-        this.id = id; // <-- THIS WAS THE MISSING LINE
+        this.id = id;
         this.title = title;
         this.author = author;
         this.isbn = isbn;
@@ -41,4 +46,3 @@ public class Book {
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
 }
-
