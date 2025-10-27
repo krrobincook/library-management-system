@@ -12,4 +12,9 @@ public interface BorrowRecordRepository extends JpaRepository<BorrowRecord, Long
     List<BorrowRecord> findByUserIdAndIsReturnedFalse(Long userId);
 
     List<BorrowRecord> findByUserId(Long id);
+
+    boolean existsByBookId(Long bookId);
+
+    // ✅ ADDED: This method will delete all records where the book_id matches.
+    void deleteAllByBookId(Long bookId);
 }

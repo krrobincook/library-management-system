@@ -4,6 +4,7 @@ import com.library_management_system.backend.JWT.JWTAuthenticationFilter;
 import com.library_management_system.backend.Service.CustomUserDetailService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod; // ✅ 1. Import HttpMethod
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -33,6 +34,8 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll()
+                        // ✅ 2. Add this line
+                        .requestMatchers(HttpMethod.GET, "/api/books/**").permitAll()
                         .requestMatchers("/admin/**").hasAuthority("ROLE_ADMIN")
                         .anyRequest().authenticated()
                 )
@@ -43,6 +46,8 @@ public class SecurityConfig {
 
         return http.build();
     }
+
+    // ... (rest of your class is unchanged)
 
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
