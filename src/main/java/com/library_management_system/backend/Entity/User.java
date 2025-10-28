@@ -64,4 +64,8 @@ public class User implements UserDetails {
     public boolean isEnabled() {
         return true;
     }
+    // In backend/Entity/User.java
+    public String getRealUsername() {
+        return this.username;
+    }
 }

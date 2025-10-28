@@ -75,6 +75,8 @@ public class BorrowRecordService {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
+
+        // ✅ CHANGE THIS LINE: Use the method that only gets non-returned books.
         return borrowRecordRepository.findByUserId(user.getId());
     }
 }
