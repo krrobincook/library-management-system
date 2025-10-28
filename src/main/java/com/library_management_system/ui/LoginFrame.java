@@ -8,6 +8,7 @@ import javax.swing.text.JTextComponent;
 import java.awt.*;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern; // ✅ Import Pattern for email validation
 
 public class LoginFrame extends JFrame {
 
@@ -82,14 +83,25 @@ public class LoginFrame extends JFrame {
 
         JButton loginBtn = createButton("Login");
         loginBtn.addActionListener(e -> {
-            String email = emailField.getText();
+            String email = emailField.getText().trim();
             String password = new String(passField.getPassword());
 
+            // ✅ Add validation checks before calling the API
+            if (!isValidEmail(email)) {
+                JOptionPane.showMessageDialog(this, "Please enter a valid email address.", "Invalid Email", JOptionPane.WARNING_MESSAGE);
+                return; // Stop the process
+            }
+
+            if (password.length() < 8) {
+                JOptionPane.showMessageDialog(this, "Password must be at least 8 characters long.", "Invalid Password", JOptionPane.WARNING_MESSAGE);
+                return; // Stop the process
+            }
+
+            // If validation passes, proceed with the API call
             apiClient.login(email, password,
                     response -> {
                         try {
                             String body = response.body();
-                            // Parse JSON manually using Gson
                             com.google.gson.Gson gson = new com.google.gson.Gson();
                             java.util.Map<String, Object> map = gson.fromJson(body, java.util.Map.class);
 
@@ -97,12 +109,10 @@ public class LoginFrame extends JFrame {
                             String username = (String) map.get("username");
                             Set<String> roles = Set.copyOf((List<String>) map.get("roles"));
 
-                            // Store login info
                             AuthService.getInstance().storeLoginData(token, username, List.copyOf(roles));
 
                             SwingUtilities.invokeLater(() -> {
-                                DashboardFrame dashboard = new DashboardFrame(token, List.copyOf(roles), username);
-                                dashboard.setVisible(true);
+                                new DashboardFrame(token, List.copyOf(roles), username).setVisible(true);
                                 dispose();
                             });
                         } catch (Exception ex) {
@@ -111,7 +121,7 @@ public class LoginFrame extends JFrame {
                         }
                     },
                     ex -> SwingUtilities.invokeLater(() ->
-                            JOptionPane.showMessageDialog(this, "Login failed: " + ex.getMessage()))
+                            JOptionPane.showMessageDialog(this, "Login failed: " + ex.getMessage(), "Login Error", JOptionPane.ERROR_MESSAGE))
             );
         });
 
@@ -126,6 +136,16 @@ public class LoginFrame extends JFrame {
         main.add(registerBtn, gbc);
 
         return main;
+    }
+
+    // ✅ Add a helper method for email validation
+    private boolean isValidEmail(String email) {
+        if (email == null || email.isEmpty()) {
+            return false;
+        }
+        // A simple regex to check for a valid email pattern
+        String emailRegex = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$";
+        return Pattern.compile(emailRegex).matcher(email).matches();
     }
 
     private JLabel createLabel(String text, int size, boolean bold, Color color) {

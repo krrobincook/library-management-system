@@ -8,11 +8,11 @@ import com.library_management_system.ui.model.User;
 
 import javax.swing.*;
 import java.net.URI;
-import java.net.URLEncoder; // ✅ ADD THIS IMPORT
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets; // ✅ ADD THIS IMPORT
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -73,8 +73,7 @@ public class ApiClient {
         Map<String, String> requestBody = Map.of("username", username, "email", email, "password", password);
         String jsonBody = gson.toJson(requestBody);
         HttpRequest request = createRequestBuilder(BASE_URL + "/auth/registerNormalUser")
-                .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
-                .build();
+                .POST(HttpRequest.BodyPublishers.ofString(jsonBody)).build();
         sendAsync(request, callback, onError);
     }
 
@@ -83,13 +82,15 @@ public class ApiClient {
         Map<String, String> requestBody = Map.of("email", email, "password", password);
         String jsonBody = gson.toJson(requestBody);
         HttpRequest request = createRequestBuilder(BASE_URL + "/auth/login")
-                .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
-                .build();
+                .POST(HttpRequest.BodyPublishers.ofString(jsonBody)).build();
+
         sendAsync(request, response -> {
+            // ✅ Correctly checks for a success status code.
             if (response.statusCode() == 200) {
                 callback.accept(response);
             } else {
-                onError.accept(new Exception("Login failed with status: " + response.statusCode()));
+                // Fails cleanly on invalid credentials or other errors.
+                onError.accept(new Exception("Invalid credentials or server error. Status: " + response.statusCode()));
             }
         }, onError);
     }
@@ -104,31 +105,22 @@ public class ApiClient {
                 try {
                     List<Book> books = gson.fromJson(response.body(), new TypeToken<List<Book>>() {}.getType());
                     callback.accept(books);
-                } catch (Exception e) {
-                    onError.accept(e);
-                }
-            } else {
-                onError.accept(new Exception("Search failed with status: " + response.statusCode()));
-            }
+                } catch (Exception e) { onError.accept(e); }
+            } else { onError.accept(new Exception("Search failed with status: " + response.statusCode())); }
         }, onError);
     }
 
     // --- Admin ---
     public void promoteUserToAdmin(long userId, Consumer<User> callback, Consumer<Exception> onError) {
         HttpRequest request = createProtectedRequestBuilder(BASE_URL + "/admin/users/promote/" + userId)
-                .POST(HttpRequest.BodyPublishers.noBody())
-                .build();
+                .POST(HttpRequest.BodyPublishers.noBody()).build();
         sendAsync(request, response -> {
             if (response.statusCode() == 200) {
                 try {
                     User updatedUser = gson.fromJson(response.body(), User.class);
                     callback.accept(updatedUser);
-                } catch (Exception e) {
-                    onError.accept(e);
-                }
-            } else {
-                onError.accept(new Exception("Failed to promote user: " + response.body()));
-            }
+                } catch (Exception e) { onError.accept(e); }
+            } else { onError.accept(new Exception("Failed to promote user: " + response.body())); }
         }, onError);
     }
 
@@ -139,12 +131,8 @@ public class ApiClient {
                 try {
                     List<User> users = gson.fromJson(response.body(), new TypeToken<List<User>>() {}.getType());
                     callback.accept(users);
-                } catch (Exception e) {
-                    onError.accept(e);
-                }
-            } else {
-                onError.accept(new Exception("Failed to fetch users (Status: " + response.statusCode() + ")"));
-            }
+                } catch (Exception e) { onError.accept(e); }
+            } else { onError.accept(new Exception("Failed to fetch users (Status: " + response.statusCode() + ")")); }
         }, onError);
     }
 
@@ -156,12 +144,8 @@ public class ApiClient {
                 try {
                     List<Book> books = gson.fromJson(response.body(), new TypeToken<List<Book>>() {}.getType());
                     callback.accept(books);
-                } catch (Exception e) {
-                    onError.accept(e);
-                }
-            } else {
-                onError.accept(new Exception("Failed to fetch books: " + response.statusCode()));
-            }
+                } catch (Exception e) { onError.accept(e); }
+            } else { onError.accept(new Exception("Failed to fetch books: " + response.statusCode())); }
         }, onError);
     }
 
@@ -171,9 +155,7 @@ public class ApiClient {
             if (response.statusCode() == 200) {
                 Book book = gson.fromJson(response.body(), Book.class);
                 callback.accept(book);
-            } else {
-                onError.accept(new Exception("Failed to fetch book: " + response.statusCode()));
-            }
+            } else { onError.accept(new Exception("Failed to fetch book: " + response.statusCode())); }
         }, onError);
     }
 
@@ -189,9 +171,7 @@ public class ApiClient {
             if (response.statusCode() == 200 || response.statusCode() == 201) {
                 Book newBook = gson.fromJson(response.body(), Book.class);
                 callback.accept(newBook);
-            } else {
-                onError.accept(new Exception("Failed to add book: " + response.statusCode()));
-            }
+            } else { onError.accept(new Exception("Failed to add book: " + response.statusCode())); }
         }, onError);
     }
 
@@ -207,9 +187,7 @@ public class ApiClient {
             if (response.statusCode() == 200) {
                 Book updatedBook = gson.fromJson(response.body(), Book.class);
                 callback.accept(updatedBook);
-            } else {
-                onError.accept(new Exception("Failed to update book: " + response.statusCode()));
-            }
+            } else { onError.accept(new Exception("Failed to update book: " + response.statusCode())); }
         }, onError);
     }
 
@@ -226,12 +204,8 @@ public class ApiClient {
                 try {
                     List<BorrowRecord> records = gson.fromJson(response.body(), new TypeToken<List<BorrowRecord>>() {}.getType());
                     callback.accept(records);
-                } catch (Exception e) {
-                    onError.accept(e);
-                }
-            } else {
-                onError.accept(new Exception("Failed to fetch borrowed books: " + response.statusCode()));
-            }
+                } catch (Exception e) { onError.accept(e); }
+            } else { onError.accept(new Exception("Failed to fetch borrowed books: " + response.statusCode())); }
         }, onError);
     }
 
